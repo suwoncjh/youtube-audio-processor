@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YouTube Audio Processor</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="mixer">
+    <header class="mixer-header">
+      <h1>YT Audio Pro</h1>
+      <div class="header-controls">
+        <select id="preset-select" class="preset-select">
+          <option value="">Select Preset</option>
+        </select>
+        <button id="save-preset" class="btn-icon" title="Save Preset">+</button>
+      </div>
+    </header>
+
+    <div class="mixer-body">
+      <section class="channel volume-channel">
+        <div class="channel-header">
+          <span class="channel-title">Volume</span>
+          <button class="toggle-btn active" data-module="volume">ON</button>
+        </div>
+        <div class="channel-content">
+          <div class="fader-container">
+            <input type="range" class="fader vertical" id="volume-gain" min="0" max="200" value="100">
+            <div class="fader-label"><span id="volume-gain-display">100</span>%</div>
+          </div>
+          <button class="mute-btn" id="volume-mute">MUTE</button>
+        </div>
+      </section>
+
+      <section class="channel drc-channel">
+        <div class="channel-header">
+          <span class="channel-title">DRC</span>
+          <button class="toggle-btn" data-module="drc">OFF</button>
+        </div>
+        <div class="channel-content">
+          <div class="knob-grid">
+            <div class="knob-container">
+              <input type="range" class="knob" id="drc-threshold" min="-60" max="0" value="-24">
+              <label>Thresh</label>
+              <span class="knob-value" id="drc-threshold-display">-24dB</span>
+            </div>
+            <div class="knob-container">
+              <input type="range" class="knob" id="drc-ratio" min="1" max="20" value="4">
+              <label>Ratio</label>
+              <span class="knob-value" id="drc-ratio-display">4:1</span>
+            </div>
+            <div class="knob-container">
+              <input type="range" class="knob" id="drc-attack" min="0" max="100" value="3">
+              <label>Attack</label>
+              <span class="knob-value" id="drc-attack-display">3ms</span>
+            </div>
+            <div class="knob-container">
+              <input type="range" class="knob" id="drc-release" min="10" max="1000" value="250">
+              <label>Release</label>
+              <span class="knob-value" id="drc-release-display">250ms</span>
+            </div>
+            <div class="knob-container">
+              <input type="range" class="knob" id="drc-knee" min="0" max="40" value="30">
+              <label>Knee</label>
+              <span class="knob-value" id="drc-knee-display">30dB</span>
+            </div>
+            <div class="knob-container">
+              <input type="range" class="knob" id="drc-makeup" min="-12" max="24" value="0">
+              <label>Makeup</label>
+              <span class="knob-value" id="drc-makeup-display">0dB</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="channel eq-channel wide">
+        <div class="channel-header">
+          <span class="channel-title">EQ</span>
+          <button class="toggle-btn" data-module="eq">OFF</button>
+        </div>
+        <div class="channel-content">
+          <div class="eq-container">
+            <div class="eq-band" data-band="0">
+              <input type="range" class="eq-slider vertical" min="-12" max="12" value="0">
+              <span class="eq-label">32</span>
+            </div>
+            <div class="eq-band" data-band="1">
+              <input type="range" class="eq-slider vertical" min="-12" max="12" value="0">
+              <span class="eq-label">64</span>
+            </div>
+            <div class="eq-band" data-band="2">
+              <input type="range" class="eq-slider vertical" min="-12" max="12" value="0">
+              <span class="eq-label">125</span>
+            </div>
+            <div class="eq-band" data-band="3">
+              <input type="range" class="eq-slider vertical" min="-12" max="12" value="0">
+              <span class="eq-label">250</span>
+            </div>
+            <div class="eq-band" data-band="4">
+              <input type="range" class="eq-slider vertical" min="-12" max="12" value="0">
+              <span class="eq-label">500</span>
+            </div>
+            <div class="eq-band" data-band="5">
+              <input type="range" class="eq-slider vertical" min="-12" max="12" value="0">
+              <span class="eq-label">1K</span>
+            </div>
+            <div class="eq-band" data-band="6">
+              <input type="range" class="eq-slider vertical" min="-12" max="12" value="0">
+              <span class="eq-label">2K</span>
+            </div>
+            <div class="eq-band" data-band="7">
+              <input type="range" class="eq-slider vertical" min="-12" max="12" value="0">
+              <span class="eq-label">4K</span>
+            </div>
+            <div class="eq-band" data-band="8">
+              <input type="range" class="eq-slider vertical" min="-12" max="12" value="0">
+              <span class="eq-label">8K</span>
+            </div>
+            <div class="eq-band" data-band="9">
+              <input type="range" class="eq-slider vertical" min="-12" max="12" value="0">
+              <span class="eq-label">16K</span>
+            </div>
+          </div>
+          <button class="eq-reset" id="eq-reset">Reset</button>
+        </div>
+      </section>
+
+      <section class="channel filters-channel">
+        <div class="channel-header">
+          <span class="channel-title">Filters</span>
+          <button class="toggle-btn" data-module="filters">OFF</button>
+        </div>
+        <div class="channel-content">
+          <div class="filter-row">
+            <label class="filter-toggle">
+              <input type="checkbox" id="filter-hp-enabled">
+              <span>HPF</span>
+            </label>
+            <input type="range" class="filter-slider" id="filter-hp-freq" min="20" max="500" value="80">
+            <span class="filter-value" id="filter-hp-freq-display">80Hz</span>
+          </div>
+          <div class="filter-row">
+            <label class="filter-toggle">
+              <input type="checkbox" id="filter-lp-enabled">
+              <span>LPF</span>
+            </label>
+            <input type="range" class="filter-slider" id="filter-lp-freq" min="1000" max="20000" value="16000">
+            <span class="filter-value" id="filter-lp-freq-display">16kHz</span>
+          </div>
+          <div class="filter-row">
+            <label class="filter-toggle">
+              <input type="checkbox" id="filter-notch-enabled">
+              <span>Notch</span>
+            </label>
+            <input type="range" class="filter-slider" id="filter-notch-freq" min="20" max="500" value="60">
+            <span class="filter-value" id="filter-notch-freq-display">60Hz</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="channel bwe-channel">
+        <div class="channel-header">
+          <span class="channel-title">BWE</span>
+          <button class="toggle-btn" data-module="bwe">OFF</button>
+        </div>
+        <div class="channel-content">
+          <div class="knob-grid compact">
+            <div class="knob-container">
+              <input type="range" class="knob" id="bwe-intensity" min="0" max="100" value="50">
+              <label>Intensity</label>
+              <span class="knob-value" id="bwe-intensity-display">50%</span>
+            </div>
+            <div class="knob-container">
+              <input type="range" class="knob" id="bwe-highfreq" min="0" max="100" value="30">
+              <label>HF Boost</label>
+              <span class="knob-value" id="bwe-highfreq-display">30%</span>
+            </div>
+            <div class="knob-container">
+              <input type="range" class="knob" id="bwe-harmonics" min="0" max="100" value="20">
+              <label>Harmonics</label>
+              <span class="knob-value" id="bwe-harmonics-display">20%</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="channel dereverb-channel">
+        <div class="channel-header">
+          <span class="channel-title">DeReverb</span>
+          <button class="toggle-btn" data-module="dereverb">OFF</button>
+        </div>
+        <div class="channel-content">
+          <div class="knob-grid compact">
+            <div class="knob-container">
+              <input type="range" class="knob" id="dereverb-drywet" min="0" max="100" value="70">
+              <label>Dry/Wet</label>
+              <span class="knob-value" id="dereverb-drywet-display">70%</span>
+            </div>
+            <div class="knob-container">
+              <input type="range" class="knob" id="dereverb-decay" min="0" max="100" value="50">
+              <label>Decay Red</label>
+              <span class="knob-value" id="dereverb-decay-display">50%</span>
+            </div>
+            <div class="knob-container">
+              <input type="range" class="knob" id="dereverb-early" min="0" max="100" value="30">
+              <label>Early Ref</label>
+              <span class="knob-value" id="dereverb-early-display">30%</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="channel speech-channel">
+        <div class="channel-header">
+          <span class="channel-title">Speech</span>
+          <button class="toggle-btn" data-module="speechEnhance">OFF</button>
+        </div>
+        <div class="channel-content">
+          <div class="knob-grid">
+            <div class="knob-container">
+              <input type="range" class="knob" id="speech-noise" min="0" max="100" value="50">
+              <label>Noise Red</label>
+              <span class="knob-value" id="speech-noise-display">50%</span>
+            </div>
+            <div class="knob-container">
+              <input type="range" class="knob" id="speech-clarity" min="0" max="100" value="50">
+              <label>Clarity</label>
+              <span class="knob-value" id="speech-clarity-display">50%</span>
+            </div>
+            <div class="knob-container">
+              <input type="range" class="knob" id="speech-deesser" min="0" max="100" value="30">
+              <label>De-Esser</label>
+              <span class="knob-value" id="speech-deesser-display">30%</span>
+            </div>
+            <div class="knob-container">
+              <input type="range" class="knob" id="speech-boost" min="-12" max="12" value="0">
+              <label>Voice Boost</label>
+              <span class="knob-value" id="speech-boost-display">0dB</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="channel ambient-channel">
+        <div class="channel-header">
+          <span class="channel-title">Ambient</span>
+          <button class="toggle-btn" data-module="ambientSeparation">OFF</button>
+        </div>
+        <div class="channel-content">
+          <div class="knob-grid">
+            <div class="knob-container">
+              <input type="range" class="knob" id="ambient-level" min="0" max="100" value="50">
+              <label>Ambient</label>
+              <span class="knob-value" id="ambient-level-display">50%</span>
+            </div>
+            <div class="knob-container">
+              <input type="range" class="knob" id="ambient-direct" min="0" max="100" value="100">
+              <label>Direct</label>
+              <span class="knob-value" id="ambient-direct-display">100%</span>
+            </div>
+            <div class="knob-container">
+              <input type="range" class="knob" id="ambient-width" min="0" max="200" value="100">
+              <label>Stereo Width</label>
+              <span class="knob-value" id="ambient-width-display">100%</span>
+            </div>
+            <div class="knob-container">
+              <input type="range" class="knob" id="ambient-separation" min="0" max="100" value="50">
+              <label>Separation</label>
+              <span class="knob-value" id="ambient-separation-display">50%</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer class="mixer-footer">
+      <div class="status" id="status">Ready</div>
+    </footer>
+  </div>
+
+  <div class="modal" id="preset-modal">
+    <div class="modal-content">
+      <h3>Save Preset</h3>
+      <input type="text" id="preset-name" placeholder="Preset name...">
+      <div class="modal-actions">
+        <button id="preset-cancel" class="btn-secondary">Cancel</button>
+        <button id="preset-save" class="btn-primary">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

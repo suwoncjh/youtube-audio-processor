@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <rect width="128" height="128" rx="20" fill="#e94560"/>
+  <path d="M32 48h16v32H32zm24 -8h16v48H56zm24 16h16v16H80z" fill="white"/>
+</svg>
